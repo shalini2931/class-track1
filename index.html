@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClassTrack – Attendance & Tasks</title>
+<meta name="claude:search" content="ClassTrack is a student attendance and task management app with separate admin and student dashboards. Admins see attendance, assign tasks with deadlines and priorities, and review performance; students check in and out, update tasks and view charts. Blue and white mobile-first dashboard with local demo login.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+:root{--bg:#f1f6ff;--card:#fff;--ink:#0f1f3d;--mut:#5b6b8a;--line:#dbe5f7;--pri:#1d4ed8;--pri2:#3b82f6;--soft:#e6efff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--sh:0 2px 10px rgba(29,78,216,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1327;--card:#121c36;--ink:#e8efff;--mut:#9db0d3;--line:#223153;--soft:#182544;--pri:#4f8bff;--pri2:#6ea0ff}}
+:root[data-theme="dark"]{--bg:#0b1327;--card:#121c36;--ink:#e8efff;--mut:#9db0d3;--line:#223153;--soft:#182544;--pri:#4f8bff;--pri2:#6ea0ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+.hd{background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.hd b{font-size:18px;letter-spacing:.2px}.hd small{display:block;opacity:.85;font-size:12px}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 90px}
+.btn{border:0;background:var(--pri);color:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn:hover{background:#1e40af}.btn.s{padding:6px 10px;font-size:13px}.btn.g{background:var(--soft);color:var(--pri)}.btn.r{background:#fee2e2;color:var(--bad)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.hd .btn{background:rgba(255,255,255,.18)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh);margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh);border-left:5px solid var(--pri)}
+.stat span{color:var(--mut);font-size:13px}.stat b{display:block;font-size:28px;margin-top:2px}
+.stat.ok{border-left-color:var(--ok)}.stat.bad{border-left-color:var(--bad)}.stat.warn{border-left-color:var(--warn)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:6}
+.nav button{flex:1;max-width:160px;border:0;background:none;padding:8px 4px;border-radius:10px;color:var(--mut);font-weight:600;cursor:pointer;font-size:13px}
+.nav button.on{background:var(--soft);color:var(--pri)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600;font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--pri)}
+.pill.ok{background:#dcfce7;color:#166534}.pill.bad{background:#fee2e2;color:#991b1b}.pill.warn{background:#fef3c7;color:#92400e}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.task{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card)}
+.task.od{border-color:var(--bad)}.task h4{margin:0 0 4px;font-size:15px}.meta{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;color:var(--mut);font-size:13px;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:99px;cursor:pointer;font-weight:600;color:var(--mut)}.chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--pri2)}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#1e40af,#3b82f6 60%,#dbeafe)}
+.login .card{width:100%;max-width:380px;padding:24px}.login h1{margin:0 0 4px;color:var(--pri)}.err{color:var(--bad);font-size:13px;min-height:18px}
+.chart{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.lg div{font-size:13px;margin:3px 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:#0f1f3d;color:#fff;padding:10px 16px;border-radius:10px;z-index:20;font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(10,20,50,.5);z-index:15;display:grid;place-items:center;padding:14px}.ov .card{max-width:520px;width:100%;max-height:88vh;overflow:auto;margin:0}
+.big{font-size:34px;font-weight:700;color:var(--pri)}.clock{font-size:30px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const KEY='classtrack_db_v1',SES='classtrack_session';
+const USERS={admin:{pw:'Admin@123',role:'admin',name:'Administrator'},student:{pw:'Student@123',role:'student',name:'Student Demo',sid:'s1'}};
+const mem={};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}};
+const ld=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ld(new Date());
+const off=n=>{const d=new Date();d.setDate(d.getDate()+n);return ld(d)};
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mins=t=>{const[a,b]=t.split(':');return +a*60+ +b};
+const hrs=r=>r.in&&r.out?Math.max(0,(mins(r.out)-mins(r.in))/60):0;
+function weekdays(n){const r=[];let i=-1;while(r.length<n){const d=new Date();d.setDate(d.getDate()+i);if(d.getDay()%6)r.push(ld(d));i--}return r}
+function seed(){
+  const students=[{id:'s1',name:'Student Demo'},{id:'s2',name:'Aarav Kumar'},{id:'s3',name:'Meena Iyer'},{id:'s4',name:'Karthik Raj'},{id:'s5',name:'Divya Nair'}];
+  const att={};const wd=weekdays(10);
+  students.forEach((s,i)=>{att[s.id]=[];wd.forEach((d,j)=>{if((j*3+i*2)%7===0)return;const m=(i*7+j*5)%25;const o=480+(i+j)%4*20;att[s.id].push({date:d,in:`09:${String(m).padStart(2,'0')}`,out:`${Math.floor((1020+o-480)/60)}:${String((o-480)%60).padStart(2,'0')}`.replace(/^(\d):/,'0$1:')})})});
+  ['s2','s3'].forEach((id,i)=>att[id].push({date:today(),in:i?'09:12':'08:55',out:''}));
+  const T=(sid,title,desc,dl,pr,st,rem)=>({id:'t'+Math.random().toString(36).slice(2,9),sid,title,desc,deadline:off(dl),priority:pr,status:st,remarks:rem||'',completedAt:st==='Completed'?off(dl-1):''});
+  const tasks=[T('s1','Complete algebra worksheet','Chapters 4 and 5, all exercises',-2,'High','Assigned'),T('s1','Read science chapter 7','Summarise key points in notes',2,'Medium','In Progress'),T('s1','Submit history essay','500 words on the industrial age',-5,'High','Completed','Submitted on time.'),T('s1','Prepare lab report','Use the standard template',4,'Low','Assigned'),
+  T('s2','Practice coding problems','Solve 5 array problems',1,'High','In Progress'),T('s2','Update project notes','',-3,'Medium','Completed','Done.'),
+  T('s3','Design poster','Topic: clean energy',3,'Medium','Assigned'),T('s3','Vocabulary test prep','Units 3 and 4',-1,'Low','Completed','Revised twice.'),T('s3','Group presentation slides','',-4,'High','In Progress'),
+  T('s4','Math quiz revision','',2,'Medium','Assigned'),T('s5','Reading log','Weekly entries',-2,'Low','Completed','Finished.'),T('s5','Science fair outline','',5,'High','In Progress')];
+  return{students,att,tasks};
+}
+let db;try{db=JSON.parse(store.get(KEY))}catch(e){}
+if(!db||!db.students){db=seed();save()}
+function save(){store.set(KEY,JSON.stringify(db))}
+let user=null;try{user=JSON.parse(store.get(SES))}catch(e){}
+let tab='home',flt='All',vdate=today(),detail=null,toastT;
+const sname=id=>(db.students.find(s=>s.id===id)||{}).name||'Unknown';
+const isOD=t=>t.status!=='Completed'&&t.deadline<today();
+const tstat=list=>({done:list.filter(t=>t.status==='Completed').length,pend:list.filter(t=>t.status!=='Completed'&&!isOD(t)).length,od:list.filter(isOD).length});
+function perf(sid){
+  const T=db.tasks.filter(t=>t.sid===sid),st=tstat(T),done=T.filter(t=>t.status==='Completed');
+  const comp=T.length?st.done/T.length:0,ont=done.length?done.filter(t=>!t.completedAt||t.completedAt<=t.deadline).length/done.length:0;
+  const wd=weekdays(10),att=wd.filter(d=>(db.att[sid]||[]).some(r=>r.date===d)).length/10;
+  return{T,st,comp,ont,att,score:Math.round(100*(.5*comp+.25*ont+.25*att))};
+}
+function toast(m){clearTimeout(toastT);let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';document.body.appendChild(e)}e.textContent=m;toastT=setTimeout(()=>e.remove(),2200)}
+const pri=p=>`<span class="pill ${p==='High'?'bad':p==='Medium'?'warn':'ok'}">${p}</span>`;
+const stp=t=>isOD(t)?'<span class="pill bad">Overdue</span>':`<span class="pill ${t.status==='Completed'?'ok':''}">${t.status}</span>`;
+function donut(a,b,c){const tot=a+b+c,col=['#16a34a','#3b82f6','#dc2626'],v=[a,b,c],L=['Completed','Pending','Overdue'];let o=0;const R=48,C=2*Math.PI*R;
+  const arcs=tot?v.map((x,i)=>{const l=x/tot*C,s=`<circle r="${R}" cx="60" cy="60" fill="none" stroke="${col[i]}" stroke-width="18" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-o}" transform="rotate(-90 60 60)"/>`;o+=l;return s}).join(''):`<circle r="${R}" cx="60" cy="60" fill="none" stroke="#dbe5f7" stroke-width="18"/>`;
+  return`<div class="chart"><svg width="130" height="130" viewBox="0 0 120 120" role="img" aria-label="Task status chart">${arcs}<text x="60" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">${tot}</text></svg><div class="lg">${v.map((x,i)=>`<div><i style="background:${col[i]}"></i>${L[i]}: <b>${x}</b></div>`).join('')}</div></div>`}
+function bars(items,max,unit){const W=Math.max(items.length*44,260);return`<div class="tw"><svg width="${W}" height="150" viewBox="0 0 ${W} 150" role="img" aria-label="Bar chart">${items.map((it,i)=>{const h=max?Math.min(100,it.v/max*100):0,x=i*44+8;return`<rect x="${x}" y="${115-h}" width="28" height="${h}" rx="6" fill="#3b82f6"/><text x="${x+14}" y="${108-h}" text-anchor="middle" font-size="11" fill="currentColor">${it.v?it.v.toFixed(1):''}</text><text x="${x+14}" y="134" text-anchor="middle" font-size="11" fill="#7b8bab">${it.l}</text>`}).join('')}</svg></div><small style="color:var(--mut)">${unit}</small>`}
+function hoursChart(sid){const recs=(db.att[sid]||[]),days=weekdays(7).reverse();return bars(days.map(d=>{const r=recs.find(x=>x.date===d);return{l:d.slice(8)+'/'+d.slice(5,7),v:r?hrs(r):0}}),10,'Hours worked per day (last 7 weekdays)')}
+function login(err){
+  document.getElementById('app').innerHTML=`<div class="login"><div class="card"><h1>ClassTrack</h1><p style="color:var(--mut);margin-top:0">Attendance and task management</p>
+  <label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="none"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+  <div class="err" id="er">${err||''}</div><button class="btn" style="width:100%" onclick="doLogin()">Sign in</button>
+  <p style="font-size:12px;color:var(--mut);margin-bottom:0">Demo: admin / Admin@123 &nbsp;·&nbsp; student / Student@123</p></div></div>`;
+  document.getElementById('p').onkeydown=e=>{if(e.key==='Enter')doLogin()}}
+function doLogin(){const u=document.getElementById('u').value.trim().toLowerCase(),p=document.getElementById('p').value,a=USERS[u];
+  if(!a||a.pw!==p){document.getElementById('er').textContent='Incorrect username or password. Check the demo details below.';return}
+  user={username:u,role:a.role,name:a.name,sid:a.sid};store.set(SES,JSON.stringify(user));tab=a.role==='admin'?'home':'home';flt='All';detail=null;render()}
+function logout(){store.del(SES);user=null;login()}
+function shell(tabs,body){return`<div class="hd"><div><b>ClassTrack</b><small>${user.role==='admin'?'Admin dashboard':'Student dashboard'} · ${esc(user.name)}</small></div><button class="btn s" onclick="logout()">Sign out</button></div><div class="wrap">${body}</div>
+<nav class="nav">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('')}</nav>`}
+function render(){if(!user)return login();const A=document.getElementById('app');A.innerHTML=user.role==='admin'?adminView():studentView();window.scrollTo(0,0)}
+/* ---------- Admin ---------- */
+function adminView(){
+  const tabs=[['home','Overview'],['att','Attendance'],['tasks','Tasks'],['perf','Students']];
+  let b='';
+  if(tab==='home'){const td=today(),pres=db.students.filter(s=>(db.att[s.id]||[]).some(r=>r.date===td)).length,st=tstat(db.tasks);
+    b=`<div class="grid"><div class="stat"><span>Total students</span><b>${db.students.length}</b></div><div class="stat ok"><span>Present today</span><b>${pres}</b></div><div class="stat bad"><span>Absent today</span><b>${db.students.length-pres}</b></div></div>
+    <div class="grid" style="margin-top:12px"><div class="stat ok"><span>Completed tasks</span><b>${st.done}</b></div><div class="stat warn"><span>Pending tasks</span><b>${st.pend}</b></div><div class="stat bad"><span>Overdue tasks</span><b>${st.od}</b></div></div>
+    <div class="card" style="margin-top:12px"><h3>All tasks by status</h3>${donut(st.done,st.pend,st.od)}</div>
+    <div class="card"><h3>Class performance</h3>${bars(db.students.map(s=>({l:s.name.split(' ')[0].slice(0,6),v:perf(s.id).score/10})),10,'Performance score out of 10')}</div>`}
+  if(tab==='att'){const rows=db.students.map(s=>{const r=(db.att[s.id]||[]).find(x=>x.date===vdate);return`<tr><td>${esc(s.name)}</td><td>${r?'<span class="pill ok">Present</span>':'<span class="pill bad">Absent</span>'}</td><td>${r?r.in:'–'}</td><td>${r&&r.out?r.out:(r?'Still in':'–')}</td><td>${r&&r.out?hrs(r).toFixed(1)+' h':'–'}</td></tr>`}).join('');
+    b=`<div class="card"><h3>Attendance register</h3><label for="vd">Date</label><input type="date" id="vd" value="${vdate}" max="${today()}" onchange="vdate=this.value||today();render()"><div class="tw" style="margin-top:10px"><table><tr><th>Student</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Hours</th></tr>${rows}</table></div></div>`}
+  if(tab==='tasks'){
+    const list=db.tasks.filter(t=>flt==='All'||(flt==='Overdue'?isOD(t):flt==='Completed'?t.status==='Completed':(t.status!=='Completed'&&!isOD(t)))).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+    b=`<div class="card"><h3>Assign a task</h3><div class="row"><div><label for="ts">Student</label><select id="ts">${db.students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
+    <div><label for="tt">Title</label><input id="tt" placeholder="e.g. Finish chapter 3 exercises"></div><div><label for="td">Deadline</label><input type="date" id="td" value="${off(1)}" min="${today()}"></div>
+    <div><label for="tp">Priority</label><select id="tp"><option>High</option><option selected>Medium</option><option>Low</option></select></div></div>
+    <label for="tn">Details (optional)</label><textarea id="tn" rows="2"></textarea><button class="btn" style="margin-top:10px" onclick="addTask()">Assign task</button></div>
+    <div class="chips">${['All','Pending','Completed','Overdue'].map(f=>`<button class="${flt===f?'on':''}" onclick="flt='${f}';render()">${f}</button>`).join('')}</div>
+    ${list.length?list.map(t=>`<div class="task ${isOD(t)?'od':''}"><h4>${esc(t.title)}</h4><div class="meta"><span>${esc(sname(t.sid))}</span>${pri(t.priority)}${stp(t)}<span>Due ${t.deadline}</span></div>${t.desc?`<div>${esc(t.desc)}</div>`:''}${t.remarks?`<div class="meta">Remarks: ${esc(t.remarks)}</div>`:''}<button class="btn r s" onclick="delTask('${t.id}')">Delete task</button></div>`).join(''):'<div class="card">No tasks match this filter. Assign a task above to get started.</div>'}`}
+  if(tab==='perf'){b=db.students.map(s=>{const p=perf(s.id);return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">${esc(s.name)}</h3><span class="big">${p.score}</span></div>
+    <div class="meta"><span>Tasks done ${p.st.done}/${p.T.length}</span><span>Overdue ${p.st.od}</span><span>Attendance ${Math.round(p.att*100)}%</span></div><div class="bar"><i style="width:${p.score}%"></i></div>
+    <button class="btn g s" style="margin-top:10px" onclick="detail='${s.id}';render()">View details</button></div>`}).join('')}
+  if(detail){const s=db.students.find(x=>x.id===detail),p=perf(detail);b+=`<div class="ov" onclick="if(event.target===this){detail=null;render()}"><div class="card"><h3>${esc(s.name)} – performance</h3><div class="grid" style="margin-bottom:10px"><div class="stat"><span>Score</span><b>${p.score}</b></div><div class="stat ok"><span>On-time rate</span><b>${Math.round(p.ont*100)}%</b></div></div>${donut(p.st.done,p.st.pend,p.st.od)}<h3 style="margin-top:12px">Hours worked</h3>${hoursChart(detail)}<button class="btn" style="margin-top:12px" onclick="detail=null;render()">Close</button></div></div>`}
+  return shell(tabs,b)}
+function addTask(){const t=document.getElementById('tt').value.trim();if(!t){toast('Enter a task title first');return}
+  db.tasks.push({id:'t'+Date.now(),sid:document.getElementById('ts').value,title:t,desc:document.getElementById('tn').value.trim(),deadline:document.getElementById('td').value||off(1),priority:document.getElementById('tp').value,status:'Assigned',remarks:'',completedAt:''});save();toast('Task assigned');render()}
+function delTask(id){if(!confirm)0;db.tasks=db.tasks.filter(t=>t.id!==id);save();toast('Task deleted');render()}
+/* ---------- Student ---------- */
+function studentView(){
+  const sid=user.sid,tabs=[['home','Home'],['tasks','My tasks'],['hist','Attendance'],['stats','Analytics']],recs=db.att[sid]||(db.att[sid]=[]),rec=recs.find(r=>r.date===today());let b='';
+  if(tab==='home'){const st=tstat(db.tasks.filter(t=>t.sid===sid)),state=!rec?'You haven’t checked in today.':(rec.out?`Checked out at ${rec.out}. See you tomorrow.`:`Checked in at ${rec.in}. Don’t forget to check out.`);
+    b=`<div class="card"><h3>Today · ${new Date().toDateString()}</h3><div class="clock" id="clk">${hm()}</div><p style="color:var(--mut)">${state}</p>
+    <button class="btn" ${rec?'disabled':''} onclick="checkIn()">Check in</button> <button class="btn g" ${!rec||rec.out?'disabled':''} onclick="checkOut()">Check out</button></div>
+    <div class="grid"><div class="stat ok"><span>Completed</span><b>${st.done}</b></div><div class="stat warn"><span>Pending</span><b>${st.pend}</b></div><div class="stat bad"><span>Overdue</span><b>${st.od}</b></div></div>
+    <div class="card" style="margin-top:12px"><h3>Performance score</h3><div class="big">${perf(sid).score}<small style="font-size:14px;color:var(--mut)"> / 100</small></div></div>`}
+  if(tab==='tasks'){const L=db.tasks.filter(t=>t.sid===sid).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+    b=L.length?L.map(t=>`<div class="task ${isOD(t)?'od':''}"><h4>${esc(t.title)}</h4><div class="meta">${pri(t.priority)}${stp(t)}<span>Due ${t.deadline}</span></div>${t.desc?`<div>${esc(t.desc)}</div>`:''}
+    <label for="st${t.id}">Status</label><select id="st${t.id}">${['Assigned','In Progress','Completed'].map(s=>`<option ${t.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    <label for="rm${t.id}">Completion remarks</label><textarea id="rm${t.id}" rows="2" placeholder="What did you do? Any notes for your admin?">${esc(t.remarks)}</textarea>
+    <button class="btn s" style="margin-top:8px" onclick="upTask('${t.id}')">Save update</button></div>`).join(''):'<div class="card">No tasks assigned yet. Your admin will add them here.</div>'}
+  if(tab==='hist'){const rows=[...recs].sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<tr><td>${r.date}</td><td>${r.in}</td><td>${r.out||'Still in'}</td><td>${r.out?hrs(r).toFixed(1)+' h':'–'}</td></tr>`).join('');
+    b=`<div class="card"><h3>Attendance history</h3><div class="tw"><table><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Hours</th></tr>${rows||'<tr><td colspan="4">No records yet. Check in from the Home tab.</td></tr>'}</table></div></div>`}
+  if(tab==='stats'){const p=perf(sid);
+    b=`<div class="grid"><div class="stat"><span>Score</span><b>${p.score}</b></div><div class="stat ok"><span>Completion</span><b>${Math.round(p.comp*100)}%</b></div><div class="stat warn"><span>On-time</span><b>${Math.round(p.ont*100)}%</b></div><div class="stat"><span>Attendance</span><b>${Math.round(p.att*100)}%</b></div></div>
+    <div class="card" style="margin-top:12px"><h3>Task status</h3>${donut(p.st.done,p.st.pend,p.st.od)}</div><div class="card"><h3>Hours worked</h3>${hoursChart(sid)}</div>`}
+  return shell(tabs,b)}
+function checkIn(){const sid=user.sid;(db.att[sid]=db.att[sid]||[]).push({date:today(),in:hm(),out:''});save();toast('Checked in');render()}
+function checkOut(){const r=(db.att[user.sid]||[]).find(x=>x.date===today());if(r&&!r.out){r.out=hm();save();toast('Checked out');render()}}
+function upTask(id){const t=db.tasks.find(x=>x.id===id);t.status=document.getElementById('st'+id).value;t.remarks=document.getElementById('rm'+id).value.trim();t.completedAt=t.status==='Completed'?(t.completedAt||today()):'';save();toast('Task updated');render()}
+setInterval(()=>{const c=document.getElementById('clk');if(c)c.textContent=hm()},15000);
+render();
+</script>
+</body>
+</html>
