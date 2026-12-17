@@ -29,14 +29,17 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Install Capacitor Android
-        run: npm install @capacitor/android
-
       - name: Build web app
         run: npm run build --if-present
 
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
       - name: Add Android platform if needed
         run: |
+          npm install @capacitor/android
           if [ ! -d android ]; then
             npx cap add android
           fi
@@ -55,3 +58,4 @@ jobs:
         with:
           name: ClassTrack-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
